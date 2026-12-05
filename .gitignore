@@ -157,4 +157,8 @@ coverage.xml
 /unity/**/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 /unity/**/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 /unity/**/UIElementsSchema/
+/unity/Assets/MapInputs/
+/unity/Assets/MapInputs.meta
+/unity/Assets/Generated/
+/unity/Assets/Generated.meta
 /unity/**/[Aa]ssets/[Ss]ceneDependencyCache*

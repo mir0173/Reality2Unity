@@ -1,0 +1,13 @@
+addict
+evo
+natsort
+omegaconf==2.4.0
+pyyaml
+einops
+trimesh
+moviepy==1.0.3
+proglog
+imageio-ffmpeg
+huggingface_hub
+safetensors
+opencv-python
