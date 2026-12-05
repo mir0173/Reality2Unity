@@ -1,4 +1,4 @@
-"""Reconstruct a photo folder with COLMAP and optionally ACMMP."""
+"""Reconstruct a photo folder and optionally export its Unity game map."""
 
 import argparse
 import hashlib
@@ -21,11 +21,23 @@ def arguments(argv):
                         help="Save camera poses and undistorted photos, then stop. Runs on CPU.")
     parser.add_argument("--acmmp", type=Path, help="Path to an already built ACMMP executable")
     parser.add_argument("--converter", type=Path, help="Path to the ACMMP colmap2mvsnet_acm.py script")
+    parser.add_argument("--colmap", type=Path, help="CUDA-enabled COLMAP executable when PyCOLMAP is CPU-only")
+    parser.add_argument("--method", choices=("colmap", "hybrid"), default="colmap",
+                        help="Use COLMAP alone or combine COLMAP and DA3")
+    parser.add_argument("--unity-project", type=Path, help="Export a map into this Unity project")
+    parser.add_argument("--unity-editor", type=Path, help="Optional Unity executable to save the scene")
+    parser.add_argument("--name", help="Map name, defaults to the photo folder name")
     args = parser.parse_args(argv)
     if (args.acmmp is None) != (args.converter is None):
         parser.error("--acmmp and --converter must be supplied together")
     if args.size <= 0:
         parser.error("--size must be positive")
+    if args.method == "hybrid" and args.acmmp:
+        parser.error("--method hybrid uses COLMAP and DA3. Omit --acmmp.")
+    if (args.unity_editor or args.name) and not args.unity_project:
+        parser.error("--unity-editor and --name require --unity-project")
+    if args.prepare_only and args.unity_project:
+        parser.error("Use --prepare-only or --unity-project for each run.")
     return args
 
 
@@ -85,14 +97,21 @@ def prepare(cm, images, output, image_names, size):
     return dense
 
 
-def colmap_cloud(cm, output, dense, size, target):
+def colmap_cloud(cm, output, dense, size, target, executable=None):
     completed = output / "patchmatch.done"
     if not completed.is_file():
-        if not cm.has_cuda:
-            raise RuntimeError("COLMAP depth requires PyCOLMAP with CUDA. Use --prepare-only on CPU.")
         print("3/3  Estimating multi-view depth with COLMAP", flush=True)
-        pm = cm.PatchMatchOptions(max_image_size=size, geom_consistency=True, cache_size=2.0)
-        cm.patch_match_stereo(dense, options=pm)
+        if executable:
+            subprocess.run([str(executable.resolve()), "patch_match_stereo", "--workspace_path", str(dense),
+                            "--PatchMatchStereo.max_image_size", str(size),
+                            "--PatchMatchStereo.geom_consistency", "1", "--PatchMatchStereo.cache_size", "2.0"],
+                           check=True)
+        elif cm.has_cuda:
+            pm = cm.PatchMatchOptions(max_image_size=size, geom_consistency=True, cache_size=2.0)
+            cm.patch_match_stereo(dense, options=pm)
+        else:
+            raise RuntimeError("Provide --colmap with a CUDA-enabled executable, use CUDA PyCOLMAP, "
+                               "or use --prepare-only.")
         completed.touch()
     print("3/3  Fusing depth maps", flush=True)
     with TemporaryDirectory(prefix="fusion-", dir=output) as directory:
@@ -140,6 +159,10 @@ def main(argv=None):
     import pycolmap as cm
 
     images, output = args.images.resolve(), args.output.resolve()
+    if args.unity_project:
+        from terrain_generation.unity_map import map_destination
+
+        project, name = map_destination(args.unity_project, args.name or images.name)
     if output == images or images in output.parents:
         raise RuntimeError("Choose an output folder outside the input folder.")
     photos = sorted(p for p in images.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
@@ -157,5 +180,13 @@ def main(argv=None):
         if args.acmmp:
             acmmp_cloud(output, dense, args.acmmp, args.converter, target)
         else:
-            colmap_cloud(cm, output, dense, args.size, target)
+            colmap_cloud(cm, output, dense, args.size, target, executable=args.colmap)
+    if args.method == "hybrid":
+        from .da3_backend import hybrid_cloud
+
+        target = hybrid_cloud(output, target)
     print(f"Saved {target}")
+    if args.unity_project:
+        from terrain_generation.unity_map import create_map
+
+        create_map(target, dense / "sparse", project, name, args.unity_editor)

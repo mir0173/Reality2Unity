@@ -70,6 +70,10 @@ if __name__ == "__main__":
         from reconstruction.multiview import main as multiview_main
 
         multiview_main(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "map":
+        from terrain_generation.unity_map import main as map_main
+
+        map_main(sys.argv[2:])
     else:
         test_image_path = sys.argv[1] if len(sys.argv) > 1 else 'image.jpg'
         main(test_image_path)

@@ -1,0 +1,6 @@
+numpy
+scipy
+Pillow
+pycolmap==4.2.1
+pymeshlab
+plyfile
