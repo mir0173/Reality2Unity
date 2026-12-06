@@ -27,6 +27,13 @@
 
 복원률은 기준 스캔에서 5cm 안에 복원된 점이 있는 부분의 비율이다. 정확도는 반대로 복원된 점 중 기준 스캔에 가까운 점의 비율이다. 이 수치는 Unity로 옮기기 전 결과를 잰 값이다. 
 
+<details open>
+<summary>프로젝트 보고서</summary>
+  
+- [PDF 바로 보기](docs/report/Reality2Unity_Report.pdf)
+- [LaTeX 원본](docs/report/latex/)
+</details>
+
 ## 실행 방법
 
 먼저 복원할 사진 폴더와 결과를 저장할 작업 폴더를 정한다. Windows에서 기본 Python 패키지를 설치했다면 `--colmap`으로 CUDA를 지원하는 `colmap.exe` 경로를 넘긴다.
@@ -39,7 +46,7 @@ python python/main.py multiview "C:/Photos/MyPlace" "C:/Work/MyPlace" --colmap "
 Unity Hub에서 `unity/`를 열고 **Reality2Unity → Generate scenes from map inputs**를 누른다. `Assets/Generated/MyPlace/MyPlace.unity`에서 Play를 누른 뒤, 화면을 클릭하고 WASD와 마우스를 사용한다. R은 시작 위치로 돌아가는 키다.
 같은 사진으로 다시 돌릴 때는 이전 작업 폴더에 저장된 결과를 사용한다. 사진이나 해상도를 바꿀 때는 새 작업 폴더를 지정한다. `--prepare-only`는 카메라 정보와 보정 사진까지만 저장하고, `--unity-editor "C:/경로/Unity.exe"`를 추가하면 씬 저장까지 이어서 실행한다.
 
-<details>
+<details open>
 <summary>DA3를 함께 사용하거나 기존 점군에서 시작하기</summary>
 
 CUDA용 PyTorch와 torchvision을 설치한 뒤 아래 명령을 실행한다. 실험에서는 Colab을 사용했다.
@@ -60,7 +67,7 @@ python python/main.py map "C:/Work/MyPlace/hybrid.ply" "C:/Work/MyPlace/dense/sp
 
 </details>
 
-<details>
+<details open>
 <summary>Windows 데모 빌드</summary>
 
 씬을 만든 뒤 Windows 실행 파일을 빌드한다. 여러 씬을 넣은 데모는 Tab으로 씬을 바꾼다.
