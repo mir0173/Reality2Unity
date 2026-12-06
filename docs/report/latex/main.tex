@@ -1,0 +1,87 @@
+% Compile with XeLaTeX in Overleaf, or run: tectonic main.tex
+% Fill the four fields here before submission. The supplied HWP was used for layout.
+\documentclass[11pt,a4paper]{article}
+\newcommand{\StudentID}{25101150}
+\newcommand{\StudentName}{김현민}
+\newcommand{\EnglishID}{25101150}
+\newcommand{\EnglishName}{Kim HyeonMin}
+\newcommand{\Affiliation}{Seoul National University of Science and Technology}
+
+\usepackage[a4paper,left=20mm,right=20mm,top=25mm,bottom=20mm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\xeCJKsetup{CJKspace=true}
+\setCJKmainfont[Path=fonts/,BoldFont=NanumMyeongjo-Bold.ttf]{NanumMyeongjo-Regular.ttf}
+\usepackage{setspace}
+\setstretch{1.24}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\usepackage{graphicx,float,booktabs,tabularx,array,amsmath,titlesec,fancyvrb}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\renewcommand{\figurename}{그림}
+\renewcommand{\tablename}{표}
+\renewcommand{\refname}{참고문헌}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{.5em}{}
+\titlespacing*{\section}{0pt}{13pt}{7pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Reality2Unity: 사진 기반 3D 복원 및 Unity 맵 자동 생성},pdfauthor={}}
+\graphicspath{{figures/}}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\repo}{\href{https://github.com/mir0173/Reality2Unity}{mir0173/Reality2Unity}}
+\newcommand{\revision}[1]{\href{https://github.com/mir0173/Reality2Unity/commit/#1}{\nolinkurl{#1}}}
+\newcommand{\smalllabel}[1]{\par\smallskip\noindent{\small #1}\par}
+\newcommand{\singlepic}[3]{%
+ \begin{figure}[H]\centering
+   \includegraphics[width=#2,keepaspectratio]{#1}
+   \caption{#3}
+ \end{figure}}
+\newcommand{\pairpic}[5]{%
+ \begin{figure}[H]\centering
+   \begin{minipage}[t]{.485\linewidth}\centering
+      \includegraphics[width=\linewidth,height=.33\textheight,keepaspectratio]{#1}\par\smallskip\small #2
+   \end{minipage}\hfill
+   \begin{minipage}[t]{.485\linewidth}\centering
+      \includegraphics[width=\linewidth,height=.33\textheight,keepaspectratio]{#3}\par\smallskip\small #4
+   \end{minipage}
+   \caption{#5}
+ \end{figure}}
+
+\begin{document}
+\noindent\rule{\linewidth}{.6pt}
+\begin{center}
+{\Large\bfseries 다중 시점 사진을 이용한 3D 복원과 Unity 게임 맵 자동 생성}\par
+\vspace{5pt}
+{\small \StudentID\enspace \StudentName}\par
+\vspace{15pt}
+{\large\bfseries Multi-view Photo Reconstruction and Automatic Unity Map Generation}\par
+\vspace{4pt}
+{\small \StudentID\enspace\EnglishName\par \Affiliation}
+\end{center}
+\noindent\rule{\linewidth}{.45pt}\par\vspace{-1pt}
+\begin{center}\vspace{-5pt}\textbf{초록(Abstract)}\vspace{-5pt}\end{center}
+\begingroup\small
+
+위 연구의 목적은 기존 연구를 보다 확장하는 것으로, 한 장의 사진에서 깊이맵을 만드는 기존 연구에서 시작해 사진 여러 장을 입력받는 COLMAP 복원으로 확장한 뒤, 복원이 부족한 곳에는 Depth Anything 3에서 얻은 점을 보탰다. 두 점군의 거리로 DA3 점을 더할 범위를 정하는 기준을 만들고 ETH3D의 실내 Pipes와 실외 Terrace 장면에서 확인했다. 기준 스캔과의 허용 거리 5\,cm에서 점군 복원율은 각각 71.79\%와 72.72\%, 정확도는 각각 76.16\%와 78.21\%였다. 융합 점군에서 바닥과 주변 표면을 분리해 Unity Terrain과 충돌 메시를 만들었고, Windows 실행본에서 두 장면의 로드와 시작 지점 충돌을 확인했다. 
+
+\noindent\textbf{주제어} 다중 시점 사진, COLMAP, Depth Anything 3, Unity Terrain
+\endgroup
+\par\noindent\rule{\linewidth}{.45pt}
+
+\section{서론}
+사진에 담긴 장소를 게임에서 돌아다녀 보려면 바닥 높이뿐 아니라 벽이나 구조물의 위치도 필요하다. 바닥만 높이맵으로 옮기면 걷는 면은 만들 수 있지만, 그 위에 있는 구조물의 두께나 앞뒤 관계를 같이 표현하기 어렵다. 본 프로젝트에서는 서로 겹치는 사진에서 공통 좌표를 구하고, 바닥과 주변 표면에 서로 다른 방식으로 게임 객체를 만드는 문제를 추가로 다뤘다.
+
+기존 과제 연구는 MiDaS로 한 장의 사진에서 깊이를 추정하고 Unity Terrain으로 변환했다. 이를 출발점으로 복원 기준을 사진 한 장에서 사진 폴더로 바꾸고, Terrain 외에도 캐릭터가 부딪힐 수 있는 메시를 생성하도록 확장했다. 연구의 주요 판단은 빈 표면을 얼마나 복원했는지와 복원된 점이 얼마나 제자리에 있는지를 함께 비교하는 것이다.
+
+\clearpage
+\input{background}
+\input{experiments}
+\input{results}
+\input{conclusion}
+\input{closing}
+\end{document}

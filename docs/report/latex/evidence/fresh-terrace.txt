@@ -1,0 +1,4 @@
+Registered 23/23 photos
+Undistorted image max size: 960
+Number of fused points: 415853
+{"input_vertices": 415853, "floor_candidates": 116100, "ground_cells": 49275, "mesh_faces": 113529, "meters_per_unit_assumed": 0.7667292353502052}

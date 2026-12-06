@@ -1,0 +1,8 @@
+Release: https://github.com/mir0173/Reality2Unity/releases/tag/v1.0.0
+Asset: Reality2Unity_Windows_Demo.zip
+Release and local ZIP SHA-256: c158275ddeb32c81fbf9412ca1cfdff1e5d0cc8f4e06ed2fc3b4ed4c3c1025c9
+Options: -batchmode -force-d3d11 -verifyDemo
+    Version:  Direct3D 11.0 [level 11.1]
+Verified runtime scene Pipes: player, Terrain and mesh colliders.
+Verified runtime scene Terrace: player, Terrain and mesh colliders.
+Exit code: 0

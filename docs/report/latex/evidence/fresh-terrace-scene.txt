@@ -1,0 +1,1 @@
+Validated TerraceFresh: Terrain, reconstructed surface, and a supported walking spawn.

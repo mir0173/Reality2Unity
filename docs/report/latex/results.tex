@@ -1,0 +1,147 @@
+
+\clearpage
+\section{연구 결과}
+\subsection{최종 점군 비교}
+
+Pipes와 Terrace의 최종 비교에는 COLMAP, DA3, 두 점군의 단순 결합, 자동 융합을 넣었다. 복원율과 정확도 각각 무엇을 중점에 두는지에 따라 해석이 달라지므로 두 값과 함께 F1값을 표시했다. 
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+장면 & 방식 & 복원율(\%) & 정확도(\%) & F1(\%) \\
+\midrule
+Pipes & COLMAP & 20.87 & 82.36 & 33.31 \\
+Pipes & DA3 & 70.07 & 76.07 & 72.95 \\
+Pipes & 단순 결합 & 71.79 & 76.16 & 73.91 \\
+Pipes & \textbf{자동 융합} & \textbf{71.79} & \textbf{76.16} & \textbf{73.91} \\
+\midrule
+Terrace & COLMAP & 66.52 & 76.42 & 71.13 \\
+Terrace & DA3 & 76.12 & 49.99 & 60.35 \\
+Terrace & 단순 결합 & 82.84 & 53.72 & 65.18 \\
+Terrace & \textbf{자동 융합} & \textbf{72.72} & \textbf{78.21} & \textbf{75.37} \\
+\bottomrule
+\end{tabular}
+\caption{최종 5\,cm 비교}
+\end{table}
+
+\singlepic{fusion-results.png}{.96\linewidth}{두 예시 데이터셋에서 복원율과 정확도 변화}
+
+Pipes에서는 COLMAP 대비 복원율이 50.92\%p 늘고 정확도는 6.20\%p 낮아졌다. 자동 규칙도 단순 결합과 같은 결과가 나왔다. Terrace에서는 단순 결합으로 복원율이 82.84\%까지 올라갔을 때 정확도가 53.72\%였다. 이때 자동 규칙은 복원율을 낮추면서 정확도를 78.21\%까지 올렸다. Terrace에서 COLMAP 단독과 비교하면 복원율과 정확도가 각각 6.20\%p와 1.79\%p 증가했다.
+
+\clearpage
+\subsection{융합 점군을 Unity 맵으로 변환}
+
+점군을 그대로 표시하면 사진에서 나온 색과 대략적인 구조를 볼 수 있다. 게임에서 사용하려면 삼각형 표면, 캐릭터가 밟을 바닥, 물체와 부딪힐 수 있는 충돌 정보가 필요하다. 따라서 점군의 바닥을 높이 배열로 바꾸고 다른 표면을 메시로 연결한 다음, Unity 에디터에서 두 결과를 조립한다.
+\par\vspace{\baselineskip}
+
+\noindent\textbf{바닥 방향과 맵의 크기}\par
+점군에 법선이 있으면 그 정보를 읽는다. 법선이 없는 PLY는 공간 격자로 점을 정리한 뒤 가까운 16개 점으로 작은 평면을 만들어 법선을 계산한다. 카메라가 있는 위치 아래에서 수평에 가까운 점들이 넓게 모이는 평면을 바닥 후보로 삼는다. 대표 카메라 높이는 1.65\,m로 가정했다. 
+\par\vspace{\baselineskip}
+
+\noindent\textbf{바닥 Terrain}\par
+바닥 후보를 가로, 세로 격자로 나눠 높이와 색을 구한다. 충분한 점이 잡힌 곳은 주변 높이로 부드럽게 연결하고, 근거가 부족한 범위는 Terrain의 빈 영역으로 남긴다. 격자는 높이 257$\times$257개와 바닥 셀 256$\times$256개로 구성된다. 바닥 데이터와 텍스처는 \texttt{ground.bytes}와 \texttt{ground.jpg}로 저장한다.
+\par\vspace{\baselineskip}
+
+\noindent\textbf{벽과 파이프 메시}\par
+전체 점군에서 Screened Poisson으로 후보 표면을 만든 다음 주변의 복원점이 부족한 삼각형을 뺀다. 이미 Terrain으로 나타낸 바닥에 겹치는 메시도 제거한다. 남은 표면은 정점 위치, 정점 색, 삼각형 연결 정보와 함께 \texttt{detail.bytes}에 저장한다.
+\par\vspace{\baselineskip}
+
+\noindent\textbf{Unity 씬 생성}\par
+Unity 쪽의 \texttt{PhotoMapScene}은 \texttt{map.json}에서 지형의 범위와 시작 위치를 읽는다. TerrainCollider를 바닥에, MeshCollider를 주변 표면에 적용한다. 캐릭터는 바닥이 확인된 지점에 생성한다. 이 단계에서 시작 위치 바로 아래에 Terrain 충돌이 있는지를 검사하고 씬 파일을 저장한다.
+
+\begin{figure}[H]
+\centering\small
+\setlength{\fboxsep}{5pt}
+\fbox{사진 폴더}\ $\longrightarrow$\ \fbox{카메라와 깊이 정보}\ $\longrightarrow$\ \fbox{컬러 점군}\ $\longrightarrow$\ \fbox{Terrain과 메시}\ $\longrightarrow$\ \fbox{Unity 씬}
+\caption{Unity 씬 파일 제작 과정}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+장면 & Terrain 바닥 셀 & 메시 삼각형 & 확인 항목 \\
+\midrule
+Pipes & 41,136 / 65,536 & 166,731 & 시작 위치 아래의 바닥 충돌 \\
+Terrace & 47,887 / 65,536 & 139,910 & 시작 위치 아래의 바닥 충돌 \\
+\bottomrule
+\end{tabular}
+\caption{최종 융합 점군으로 만든 Unity 맵 구성}
+\end{table}
+
+\clearpage
+\subsection{저장소에서 실행하는 방법}
+
+\texttt{multiview}는 원본 사진의 폴더를 받고, \texttt{map}은 이미 생성된 PLY와 그 점군에 대응하는 카메라 정보를 받는다. 사진이 주어진 경우 카메라 등록과 왜곡 보정, 깊이 추정을 거친다. 점군이 주어진 경우 바로 Unity 입력으로 변환할 수 있다. 
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+저장소 위치 & 확인할 수 있는 내용 \\
+\midrule
+\texttt{notebooks/baseline\_colab.ipynb} & 주차별 복원 실험과 비교 과정 \\
+\texttt{python/reconstruction/} & COLMAP 및 DA3 복원, 점군 융합 \\
+\texttt{python/terrain\_generation/} & 점군을 Terrain 및 메시로 변환 \\
+\texttt{unity/Assets/Editor/} & Unity 씬 생성과 Windows 데모 빌드 \\
+\texttt{docs/results/} & 5\,cm 기준으로 비교한 점군 점수 CSV \\
+\bottomrule
+\end{tabular}
+\caption{보고서의 연구 내용 저장소 위치}
+\end{table}
+
+\noindent\textbf{사진 폴더를 넣는 예시}\par
+아래는 Windows PowerShell에서 저장소 루트를 연 뒤 수행하는 기본 COLMAP 경로다. 예시 경로 대신 실제 사진과 작업 폴더, CUDA 지원 COLMAP의 경로를 넣는다. CUDA용 PyCOLMAP이 준비된 환경에서는 \texttt{--colmap}을 생략할 수 있다.
+
+\begin{Verbatim}[fontsize=\small]
+python -m pip install -r python/requirements.txt
+python python/main.py multiview "C:/Photos/MyPlace" "C:/Work/MyPlace" `
+  --colmap "C:/COLMAP/bin/colmap.exe" --unity-project unity --name MyPlace
+\end{Verbatim}
+
+Unity Hub에서 \texttt{unity/}를 열어 Reality2Unity 메뉴에서 씬을 만든다. Unity 에디터 실행 파일을 \texttt{--unity-editor}에 전달하면 명령줄에서 씬을 저장한다. DA3를 사용할 때는 GPU용 PyTorch와 DA3 환경을 준비하고 \texttt{--method hybrid}를 붙인다. 설치와 실행 명령은 저장소 README에 있다.
+\par\vspace{\baselineskip}
+
+\noindent\textbf{중간 결과를 재사용하는 방식}\par
+작업 폴더에는 입력 사진과 해상도가 기록된다. 입력이 같으면 등록된 카메라, 보정 사진, 기존 점군을 다시 사용한다. \texttt{--prepare-only}는 카메라와 보정 사진까지 저장한다. DA3 깊이가 이미 있다면 그 배열이나 융합 PLY를 재사용할 수 있다. 사진을 바꿀 때는 별도의 작업 폴더를 사용해 서로 다른 장면의 결과가 섞이지 않도록 했다.
+
+\clearpage
+\subsection{Windows 데모에서 확인한 내용}
+
+윈도우 데모는 융합 결과로 만든 Pipes와 Terrace 씬을 담았다. 실행 파일과 데이터 폴더를 함께 풀어 열고, 화면을 클릭한 뒤 WASD와 마우스로 이동한다. Tab으로 두 씬을 전환하고 R로 시작 위치에 돌아갈 수 있다. 시연 파일은 저장소의 Releases에 배포되어 있다.
+
+\pairpic{demo-pipes.png}{Pipes. 실내 배관과 벽}{demo-terrace.png}{Terrace. 건물 외벽과 마당}{최종 융합 점군에서 변환한 Unity 씬}
+
+\noindent\textbf{Pipes에서 보이는 부분}\par
+정면 여러 배관과 뒤쪽 벽의 위치 관계를 확인할 수 있다. 바닥에는 색 추정이 고르지 않은 구간과 빈 구간이 남아 있다. 배관 뒤처럼 잘 보이지 않는 표면도 일부 끊긴다. 
+\par\vspace{\baselineskip}
+
+\noindent\textbf{Terrace에서 보이는 부분}\par
+마당 바닥에서 잔디와 포장 구간이 구분되고, 왼쪽 외벽과 창의 위치를 따라 갈 수 있다. 일부 창은 뚫려 있고 먼 외벽의 위쪽에서도 표면이 끊긴다. 이러한 구간을 통해 복원 결과가 가진 한계를 볼 수 있다.
+\par\vspace{\baselineskip}
+
+\noindent\textbf{실행 파일 검증}\par
+GitHub에 게시한 v1.0.0 ZIP과 SHA-256이 일치하는 Windows 빌드를 압축 해제했다. Unity 6000.0.85f1로 빌드한 실행 파일을 Direct3D 11에서 \texttt{-verifyDemo} 옵션으로 열었다. Pipes와 Terrace를 차례로 로드하며 시작 위치의 TerrainCollider와 세부 메시의 MeshCollider를 확인했다.
+
+\begin{Verbatim}[fontsize=\scriptsize]
+Verified runtime scene Pipes: player, Terrain and mesh colliders.
+Verified runtime scene Terrace: player, Terrain and mesh colliders.
+\end{Verbatim}
+
+실제 실행 파일에서 두 장면과 충돌 구성이 연결되었음을 확인할 수 있다. 데모에 넣은 씬은 이미 생성된 두 장면이며, 새 사진을 넣는 경로는 별도의 Python, Unity 프로젝트에서 확인했다.
+
+\clearpage
+\subsection{사진 폴더에서 새 씬을 만든 검증}
+원본 사진에서 새 씬이 만들어지는지 확인하기 위해 빈 작업 폴더에서 COLMAP 경로를 다시 실행했다. Pipes는 사진 14장이 모두 등록됐고, 밀집 복원에서 128,829점이 나왔다. 이어 Terrain 입력과 메시를 저장하고 같은 명령으로 \texttt{PipesFresh.unity}를 생성했다. 이때 바닥 셀은 11,743개, 메시 삼각형은 80,408개였다.
+
+\IfFileExists{figures/fresh-terrace.png}{%
+Terrace에서도 별도 작업 폴더를 만들었다. CPU의 특징 추출과 대응 작업의 스레드 수를 줄이고, 왜곡 보정과 밀집 복원에는 긴 변 960픽셀을 사용했다. 사진 23장 중 23장을 등록하고 415,853점을 융합했다. 바닥 셀 49,275개와 메시 삼각형 113,529개로 \texttt{TerraceFresh.unity}를 저장하고 시작 위치 아래의 충돌을 확인했다.
+
+\pairpic{fresh-pipes.png}{Pipes - COLMAP으로 새로 생성}
+        {fresh-terrace.png}{Terrace - COLMAP으로 새로 생성}
+        {원본 사진 폴더로 별도 작업 폴더에서 생성한 씬}
+}
+
+여기서 확인한 것은 카메라 등록부터 Unity 씬 저장까지의 연결이며, 사용한 사진은 앞의 두 데이터셋의 원본이다. 
+
