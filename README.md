@@ -20,12 +20,12 @@
 
 기존 방식은 Pipes에서 파이프 주변이 많이 비었다. DA3를 같이 쓰니 더 많은 부분이 복원됐다. Terrace에서는 DA3 점을 전부 보탰을 때 위치가 어긋난 점도 많이 들어왔다. 그래서 두 방식이 비슷한 위치를 잡은 구간이 많은 경우에는 가까운 점을 위주로 보완하도록 했다.
 
-| 장소 | 사진 수 | COLMAP 복원률 | DA3 + COLMAP 복원률 | DA3 + COLMAP 정확도 |
+| 장소 | 사진 수 | COLMAP 복원율 | DA3 + COLMAP 복원율 | DA3 + COLMAP 정확도 |
 | --- | ---: | ---: | ---: | ---: |
 | Pipes | 14장 | 20.87% | 71.79% | 76.16% |
 | Terrace | 23장 | 66.52% | 72.72% | 78.21% |
 
-복원률은 기준 스캔에서 5cm 안에 복원된 점이 있는 부분의 비율이다. 정확도는 반대로 복원된 점 중 기준 스캔에 가까운 점의 비율이다. 이 수치는 Unity로 옮기기 전 결과를 잰 값이다. 
+복원율은 기준 스캔에서 5cm 안에 복원된 점이 있는 부분의 비율이다. 정확도는 반대로 복원된 점 중 기준 스캔에 가까운 점의 비율이다. 이 수치는 Unity로 옮기기 전 결과를 잰 값이다. 
 
 <details open>
 <summary>프로젝트 보고서</summary>
@@ -46,7 +46,7 @@ python python/main.py multiview "C:/Photos/MyPlace" "C:/Work/MyPlace" --colmap "
 Unity Hub에서 `unity/`를 열고 **Reality2Unity → Generate scenes from map inputs**를 누른다. `Assets/Generated/MyPlace/MyPlace.unity`에서 Play를 누른 뒤, 화면을 클릭하고 WASD와 마우스를 사용한다. R은 시작 위치로 돌아가는 키다.
 같은 사진으로 다시 돌릴 때는 이전 작업 폴더에 저장된 결과를 사용한다. 사진이나 해상도를 바꿀 때는 새 작업 폴더를 지정한다. `--prepare-only`는 카메라 정보와 보정 사진까지만 저장하고, `--unity-editor "C:/경로/Unity.exe"`를 추가하면 씬 저장까지 이어서 실행한다.
 
-<details open>
+<details>
 <summary>DA3를 함께 사용하거나 기존 점군에서 시작하기</summary>
 
 CUDA용 PyTorch와 torchvision을 설치한 뒤 아래 명령을 실행한다. 실험에서는 Colab을 사용했다.
@@ -67,7 +67,7 @@ python python/main.py map "C:/Work/MyPlace/hybrid.ply" "C:/Work/MyPlace/dense/sp
 
 </details>
 
-<details open>
+<details>
 <summary>Windows 데모 빌드</summary>
 
 씬을 만든 뒤 Windows 실행 파일을 빌드한다. 여러 씬을 넣은 데모는 Tab으로 씬을 바꾼다.
